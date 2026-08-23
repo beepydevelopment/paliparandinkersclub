@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paliparan Dinkers Club (PDC)</title>
+  <style>
+    :root {
+      --primary-blue: #0056b3;
+      --secondary-blue: #003366;
+      --light-blue: #e6f0fa;
+      --accent-blue: #00a8ff;
+      --white: #ffffff;
+      --text-dark: #333333;
+      --text-light: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      color: var(--text-dark);
+      background-color: var(--white);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    nav {
+      background-color: var(--white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 5%;
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .nav-logo-img {
+      height: 45px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+    }
+
+    .logo-text span {
+      color: var(--accent-blue);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--secondary-blue);
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-blue);
+    }
+
+    .btn {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background-color: var(--secondary-blue);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      background-image: linear-gradient(rgba(0, 51, 102, 0.6), rgba(0, 86, 179, 0.6)), url('hero.jpg');
+      background-position: center 75%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--white);
+      padding: 2rem 1rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+      max-width: 600px;
+    }
+
+    .hero .btn {
+      background-color: var(--white);
+      color: var(--primary-blue);
+    }
+
+    .hero .btn:hover {
+      background-color: var(--light-blue);
+    }
+
+    /* Features / About Section */
+    .section {
+      padding: 4rem 5%;
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      color: var(--secondary-blue);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      width: 50px;
+      height: 4px;
+      background-color: var(--primary-blue);
+      display: block;
+      margin: 0.5rem auto 0;
+      border-radius: 2px;
+    }
+
+    /* Gallery Section */
+    .gallery {
+      background-color: var(--light-blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background-color: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 1.2rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Schedule / Rates */
+    .info-box {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: 8px;
+      padding: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .info-item h3 {
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--secondary-blue);
+      color: var(--white);
+      text-align: center;
+      padding: 2rem 5%;
+    }
+
+    .footer-logo {
+      height: 60px;
+      width: auto;
+      margin-bottom: 1rem;
+      mix-blend-mode: multiply; /* Blends solid white image background with footer blue */
+    }
+
+    footer p {
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.2rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <a href="#" class="brand-container">
+      <img src="logo.png" alt="PDC Logo" class="nav-logo-img">
+      <span class="logo-text">PDC <span>Pickleball</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#schedule">Schedule</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#join" class="btn">Join Club</a>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <h1>Paliparan Dinkers Club</h1>
+    <p>Serve, Dink, and Score with the premier pickleball community in town!</p>
+    <a href="#join" class="btn">Become a Member</a>
+  </header>
+
+  <!-- About Section -->
+  <section class="section" id="about">
+    <h2 class="section-title">Welcome to PDC</h2>
+    <p style="max-width: 700px; margin: 0 auto; color: var(--text-light);">
+      Paliparan Dinkers Club (PDC) brings together players of all skill levels to promote fitness, friendly competition, and community through pickleball. Whether you are learning your first dink or training for tournament play, PDC is your home court.
+    </p>
+  </section>
+
+  <!-- Gallery Section -->
+  <section class="section gallery" id="gallery">
+    <h2 class="section-title">Club Life</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="open-play.jpg" alt="Open Play">
+        <div class="card-content">
+          <h3 class="card-title">Open Play</h3>
+          <p style="color: var(--text-light); font-size: 0.9rem;">Daily drop-in games for members and guests of all levels.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="tournaments.jpg" alt="Tournaments">
+        <div class="card-content">
+          <h3 class="card-title">Tournaments</h3>
+          <p style="color: var(--text-light); font-size: 0.9rem;">Competitive club ladders and seasonal community events.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="coaching.jpg" alt="Coaching Session">
+        <div class="card-content">
+          <h3 class="card-title">Coaching & Clinics</h3>
+          <p style="color: var(--text-light); font-size: 0.9rem;">Improve your third-shot drops and net play with top trainers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schedule & Info Section -->
+  <section class="section" id="schedule">
+    <h2 class="section-title">Schedule & Location</h2>
+    <div class="info-box">
+      <div class="info-item">
+        <h3>Playing Hours</h3>
+        <p>Mon - Fri: 5:00 PM – 9:00 PM</p>
+        <p>Sat - Sun: 6:00 AM – 10:00 PM</p>
+      </div>
+      <div class="info-item">
+        <h3>Location</h3>
+        <p>Paliparan Court</p>
+        <p>General Santos International Airport</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <img src="logo.png" alt="Paliparan Dinkers Club Logo" class="footer-logo">
+    <p><strong>PALIPARAN DINKERS CLUB (PDC)</strong></p>
+    <p>Contact us: beepydevelopment@gmail.com</p>
+    <p>&copy; 2026 Paliparan Dinkers Club. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>
