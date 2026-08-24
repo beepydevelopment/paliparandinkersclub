@@ -27,6 +27,10 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       color: var(--text-dark);
       background-color: var(--white);
@@ -183,6 +187,7 @@
       overflow: hidden;
       box-shadow: 0 4px 6px rgba(0,0,0,0.05);
       transition: transform 0.3s;
+      cursor: pointer;
     }
 
     .card:hover {
@@ -222,6 +227,20 @@
     .info-item h3 {
       color: var(--primary-blue);
       margin-bottom: 0.5rem;
+    }
+
+    /* Tournament Banner Section */
+    .tournament-section {
+      background-color: var(--white);
+    }
+
+    .tournament-cta-card {
+      background-color: #f8fafc;
+      border: 2px dashed var(--accent-blue);
+      border-radius: 12px;
+      padding: 2.5rem 1.5rem;
+      max-width: 700px;
+      margin: 0 auto;
     }
 
     /* Footer */
@@ -487,6 +506,7 @@
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#gallery">Gallery</a></li>
+      <li><a href="tournamentview.html">Tournaments</a></li>
       <li><a href="#schedule">Schedule</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -519,13 +539,18 @@
           <p style="color: var(--text-light); font-size: 0.9rem;">Daily drop-in games for members and guests of all levels.</p>
         </div>
       </div>
-      <div class="card">
-        <img src="tournaments.jpg" alt="Tournaments">
-        <div class="card-content">
-          <h3 class="card-title">Tournaments</h3>
-          <p style="color: var(--text-light); font-size: 0.9rem;">Competitive club ladders and seasonal community events.</p>
+      
+      <!-- Clickable Tournament Card Link -->
+      <a href="tournamentview.html" style="text-decoration: none; color: inherit;">
+        <div class="card">
+          <img src="tournaments.jpg" alt="Tournaments">
+          <div class="card-content">
+            <h3 class="card-title">Tournaments</h3>
+            <p style="color: var(--text-light); font-size: 0.9rem;">Competitive club ladders and seasonal community events.</p>
+          </div>
         </div>
-      </div>
+      </a>
+
       <div class="card">
         <img src="coaching.jpg" alt="Coaching Session">
         <div class="card-content">
@@ -533,6 +558,20 @@
           <p style="color: var(--text-light); font-size: 0.9rem;">Improve your third-shot drops and net play with top trainers.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Tournament Section CTA -->
+  <section class="section tournament-section" id="tournaments">
+    <h2 class="section-title">Live Tournament Matches</h2>
+    <div class="tournament-cta-card">
+      <h3 style="color: var(--secondary-blue); margin-bottom: 0.5rem; font-size: 1.4rem;">Catch the Action Live!</h3>
+      <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+        Follow real-time match results, scores, and court schedules on our official tournament scoreboard.
+      </p>
+      <a href="tournamentview.html" class="btn" style="padding: 0.8rem 1.8rem; font-size: 1.05rem;">
+        View Tournament Scoreboard 🏓
+      </a>
     </div>
   </section>
 
