@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Paliparan Dinkers Club (PDC)</title>
+  <!-- Supabase JS Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary-blue: #0056b3;
@@ -13,6 +15,9 @@
       --white: #ffffff;
       --text-dark: #333333;
       --text-light: #666666;
+      --court-green: #2e7d32;
+      --court-green-light: #e8f5e9;
+      --pickleball-yellow: #f1c40f;
     }
 
     * {
@@ -91,6 +96,7 @@
       cursor: pointer;
       text-decoration: none;
       transition: background 0.3s;
+      display: inline-block;
     }
 
     .btn:hover {
@@ -230,12 +236,237 @@
       height: 60px;
       width: auto;
       margin-bottom: 1rem;
-      mix-blend-mode: multiply; /* Blends solid white image background with footer blue */
+      mix-blend-mode: multiply;
     }
 
     footer p {
       opacity: 0.8;
       font-size: 0.9rem;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--text-light);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .close-btn:hover {
+      color: var(--text-dark);
+    }
+
+    .modal-title {
+      color: var(--primary-blue);
+      margin-bottom: 0.3rem;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    .free-notice {
+      background-color: var(--court-green-light);
+      color: var(--court-green);
+      border: 1px dashed var(--court-green);
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--secondary-blue);
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"], 
+    .form-group select {
+      width: 100%;
+      padding: 0.61rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus, 
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 5px rgba(0, 168, 255, 0.4);
+    }
+
+    /* Terms & Conditions Box */
+    .terms-group {
+      margin-top: 1rem;
+      margin-bottom: 1.2rem;
+      background-color: #f9f9f9;
+      padding: 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      cursor: pointer;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+      margin-top: 0.25rem;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-blue);
+    }
+
+    .terms-text {
+      font-size: 0.8rem;
+      color: var(--text-dark);
+      line-height: 1.35;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .submit-btn:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    /* Pickleball Success Pop-up Styling */
+    .success-card {
+      text-align: center;
+      border-top: 6px solid var(--court-green);
+      padding: 1.5rem 1rem 0.5rem 1rem;
+    }
+
+    .pickleball-icon-wrapper {
+      width: 70px;
+      height: 70px;
+      background-color: var(--court-green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem auto;
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+    }
+
+    .pickleball-ball {
+      width: 38px;
+      height: 38px;
+      background-color: var(--pickleball-yellow);
+      border-radius: 50%;
+      position: relative;
+      border: 2px solid #d4ac0d;
+      box-shadow: inset -2px -2px 0px rgba(0,0,0,0.15);
+    }
+
+    .pickleball-ball::before,
+    .pickleball-ball::after {
+      content: '';
+      position: absolute;
+      background-color: #b7950b;
+      border-radius: 50%;
+    }
+
+    .pickleball-ball::before {
+      width: 6px;
+      height: 6px;
+      top: 8px;
+      left: 8px;
+      box-shadow: 15px 0 0 #b7950b, 7px 14px 0 #b7950b;
+    }
+
+    .pickleball-ball::after {
+      width: 5px;
+      height: 5px;
+      top: 22px;
+      left: 10px;
+      box-shadow: 12px -7px 0 #b7950b;
+    }
+
+    .success-title {
+      font-size: 1.6rem;
+      color: var(--court-green);
+      margin-bottom: 0.4rem;
+      font-weight: 800;
+    }
+
+    .success-subtitle {
+      font-size: 1rem;
+      color: var(--secondary-blue);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .success-message {
+      font-size: 0.92rem;
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .court-btn {
+      background-color: var(--court-green);
+      color: var(--white);
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .court-btn:hover {
+      background-color: #215623;
     }
 
     /* Responsive Design */
@@ -259,14 +490,14 @@
       <li><a href="#schedule">Schedule</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <a href="#join" class="btn">Join Club</a>
+    <button class="btn join-trigger">Join Club</button>
   </nav>
 
   <!-- Hero Section -->
   <header class="hero">
     <h1>Paliparan Dinkers Club</h1>
-    <p>Serve, Dink, and Score with the premier pickleball community in town!</p>
-    <a href="#join" class="btn">BE ONE OF US!</a>
+    <p>Serve, Dink, and Score with the premier pickleball community in GenSan!</p>
+    <button class="btn join-trigger">BE ONE OF US!</button>
   </header>
 
   <!-- About Section -->
@@ -274,6 +505,7 @@
     <h2 class="section-title">Welcome to PDC</h2>
     <p style="max-width: 700px; margin: 0 auto; color: var(--text-light);">
       Paliparan Dinkers Club (PDC) brings together airport employees of all skill levels to promote fitness, friendly competition, and community through pickleball. Free from any membership fees, payments, or monetary obligations, PDC is open to everyone working inside the airport—whether you are learning your first dink or training for tournament play, PDC is your home court.
+    </p>
   </section>
 
   <!-- Gallery Section -->
@@ -311,7 +543,7 @@
       <div class="info-item">
         <h3>Playing Hours</h3>
         <p>Mon - Fri: 5:00 PM – 9:00 PM</p>
-        <p>Sat - Sun: 6:00 AM – 10:00 PM</p>
+        <p>Sat - Sun: 6:00 AM – 9:00 PM</p>
       </div>
       <div class="info-item">
         <h3>Location</h3>
@@ -321,6 +553,77 @@
     </div>
   </section>
 
+  <!-- Join Club Modal -->
+  <div class="modal-overlay" id="joinModal">
+    <div class="modal-container">
+      <button class="close-btn" id="closeModal">&times;</button>
+      <h3 class="modal-title">Join Paliparan Dinkers Club</h3>
+      
+      <div class="free-notice">
+        🎉 100% Free Registration — No Membership Fees or Payments Required!
+      </div>
+
+      <form id="joinForm">
+        <div class="form-group">
+          <label for="fullName">Complete Name</label>
+          <input type="text" id="fullName" required placeholder="e.g. Juan Cruz">
+        </div>
+
+        <div class="form-group">
+          <label for="age">Age</label>
+          <input type="number" id="age" min="5" max="100" required placeholder="e.g. 25">
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" required>
+            <option value="" disabled selected>Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="agency">Agency / Organization</label>
+          <input type="text" id="agency" required placeholder="e.g. CAAP / AVSEU / PAL / CEBPAC">
+        </div>
+
+        <div class="form-group">
+          <label for="position">Position / Occupation</label>
+          <input type="text" id="position" required placeholder="e.g. Officer / ADMIN / ACCTG / Manager">
+        </div>
+
+        <!-- Terms & Conditions Section -->
+        <div class="terms-group">
+          <label class="checkbox-container">
+            <input type="checkbox" id="agreeTerms" required>
+            <span class="terms-text">
+              I confirm that my registration is completely voluntary and free of charge. I agree to abide by club rules, respect court sportsmanship, and participate at my own risk during matches and events.
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn submit-btn">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pickleball Custom Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-container success-card">
+      <div class="pickleball-icon-wrapper">
+        <div class="pickleball-ball"></div>
+      </div>
+      <h3 class="success-title">WELCOME TO THE COURT!</h3>
+      <p class="success-subtitle" id="memberNameText">Player Registered Successfully</p>
+      <p class="success-message">
+        Your registration with <strong>Paliparan Dinkers Club</strong> is confirmed. Get ready to serve, dink, and play! See you at the airport court during open play hours.
+      </p>
+      <button class="btn court-btn" id="closeSuccessBtn">Back to the Court 🏓</button>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer id="contact">
     <img src="logo.png" alt="Paliparan Dinkers Club Logo" class="footer-logo">
@@ -329,5 +632,92 @@
     <p>&copy; 2026 Paliparan Dinkers Club. All Rights Reserved.</p>
   </footer>
 
+  <!-- JavaScript functionality -->
+  <script>
+    // Initialize Supabase Client
+    const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
+    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const modal = document.getElementById('joinModal');
+    const successModal = document.getElementById('successModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+    const triggers = document.querySelectorAll('.join-trigger');
+    const joinForm = document.getElementById('joinForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const memberNameText = document.getElementById('memberNameText');
+
+    // Open Modal
+    triggers.forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        modal.classList.add('active');
+      });
+    });
+
+    // Close Main Form Modal
+    closeModalBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    // Close Success Modal
+    closeSuccessBtn.addEventListener('click', () => {
+      successModal.classList.remove('active');
+    });
+
+    // Close Modals when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+      if (e.target === successModal) {
+        successModal.classList.remove('active');
+      }
+    });
+
+    // Handle Form Submission to Supabase
+    joinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const agreeTerms = document.getElementById('agreeTerms').checked;
+      if (!agreeTerms) {
+        alert("Please agree to the club terms and waiver before submitting.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const formData = {
+        full_name: document.getElementById('fullName').value.trim(),
+        age: parseInt(document.getElementById('age').value),
+        gender: document.getElementById('gender').value,
+        agency: document.getElementById('agency').value.trim(),
+        position: document.getElementById('position').value.trim()
+      };
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('paliparan_dinkers_club')
+          .insert([formData]);
+
+        if (error) throw error;
+
+        // Display Custom Pickleball Success Modal
+        memberNameText.textContent = `Welcome aboard, ${formData.full_name}!`;
+        joinForm.reset();
+        modal.classList.remove('active');
+        successModal.classList.add('active');
+
+      } catch (err) {
+        alert('Registration failed: ' + (err.message || 'Error connecting to database.'));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Application';
+      }
+    });
+  </script>
 </body>
 </html>
