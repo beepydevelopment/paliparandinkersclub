@@ -95,7 +95,6 @@
       background-color: #5a6268;
     }
 
-    /* Main Layout */
     .dashboard-grid {
       display: grid;
       grid-template-columns: 380px 1fr;
@@ -118,7 +117,6 @@
       padding-bottom: 0.5rem;
     }
 
-    /* Form Inputs */
     .form-group {
       margin-bottom: 1rem;
     }
@@ -157,10 +155,9 @@
       text-align: center;
     }
 
-    /* Matches List Grid */
     .matches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 1.5rem;
     }
 
@@ -191,34 +188,55 @@
     }
 
     .match-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       background: #f9f9f9;
       padding: 1rem;
       border-radius: 8px;
       margin-bottom: 1rem;
     }
 
-    .team-display {
-      width: 42%;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-dark);
+    .teams-header-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.4rem;
+    }
+
+    .team-info {
+      width: 45%;
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      background: #fff;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+
+    .game-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-light);
+      width: 60px;
     }
 
     .score-box {
       display: flex;
       align-items: center;
-      gap: 0.3rem;
-      margin-top: 0.4rem;
+      gap: 0.2rem;
     }
 
     .score-btn {
       background: #e0e0e0;
       border: none;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 4px;
       font-weight: bold;
       cursor: pointer;
@@ -229,17 +247,11 @@
     }
 
     .score-val {
-      font-size: 1.2rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--primary-blue);
-      min-width: 24px;
+      min-width: 20px;
       text-align: center;
-    }
-
-    .vs-badge {
-      font-weight: 800;
-      color: var(--danger-red);
-      font-size: 0.85rem;
     }
 
     .winner-controls {
@@ -278,7 +290,6 @@
       font-weight: bold;
     }
 
-    /* Responsive */
     @media (max-width: 900px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
@@ -290,13 +301,13 @@
 
   <header>
     <h1>🏓 PDC Tournament Manager</h1>
-    <a href="index.html" class="btn">Back to Club Home</a>
+    <a href="index.HTML" class="btn">Back to Club Home</a>
   </header>
 
   <div class="dashboard-grid">
     <!-- Match Creator Form -->
     <div class="card">
-      <h2 class="card-title">Assign & Schedule Match</h2>
+      <h2 class="card-title">Assign & Schedule Match (Best of 3)</h2>
       <form id="matchForm">
         <div class="form-group">
           <label for="matchType">Match Type</label>
@@ -317,9 +328,13 @@
         </div>
 
         <div class="teams-container">
-          <!-- Team 1 -->
+          <!-- Team A -->
           <div class="team-box">
-            <h4>Team A</h4>
+            <h4>Team 1 Settings</h4>
+            <div class="form-group">
+              <label>Team Name</label>
+              <input type="text" id="teamAName" value="Team A" placeholder="e.g. Smash Bros" required>
+            </div>
             <div class="form-group">
               <label>Player 1</label>
               <select id="player1" class="player-select" required>
@@ -334,9 +349,13 @@
             </div>
           </div>
 
-          <!-- Team 2 -->
+          <!-- Team B -->
           <div class="team-box">
-            <h4>Team B</h4>
+            <h4>Team 2 Settings</h4>
+            <div class="form-group">
+              <label>Team Name</label>
+              <input type="text" id="teamBName" value="Team B" placeholder="e.g. Dinker Kings" required>
+            </div>
             <div class="form-group">
               <label>Player 3</label>
               <select id="player3" class="player-select" required>
@@ -358,7 +377,6 @@
 
     <!-- Matches Boards Column -->
     <div>
-      <!-- Active Matches Board -->
       <div class="card">
         <h2 class="card-title">Scheduled / Active Matches</h2>
         <div id="matchesList" class="matches-grid">
@@ -366,7 +384,6 @@
         </div>
       </div>
 
-      <!-- Completed Matches History -->
       <div class="card">
         <h2 class="card-title">Completed Match History</h2>
         <div id="completedMatchesList" class="matches-grid">
@@ -379,7 +396,7 @@
   <script>
     const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
-    
+
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const matchTypeSelect = document.getElementById('matchType');
@@ -392,17 +409,15 @@
 
     let membersMap = {};
 
-    // Toggle Singles/Doubles Form Visibility
     matchTypeSelect.addEventListener('change', (e) => {
       const isSingles = e.target.value === 'Singles';
       p2Group.style.display = isSingles ? 'none' : 'block';
       p4Group.style.display = isSingles ? 'none' : 'block';
-      
+
       document.getElementById('player2').required = !isSingles;
       document.getElementById('player4').required = !isSingles;
     });
 
-    // Fetch registered PDC Members to fill dropdown options
     async function loadMembers() {
       try {
         const { data, error } = await supabaseClient
@@ -422,13 +437,11 @@
             select.appendChild(option);
           });
         });
-
       } catch (err) {
         alert('Failed to load PDC members: ' + err.message);
       }
     }
 
-    // Load scheduled and completed matches
     async function loadMatches() {
       try {
         const { data, error } = await supabaseClient
@@ -444,7 +457,6 @@
       }
     }
 
-    // Format SQL ISO timestamps to readable local string
     function formatDateTime(dateTimeString) {
       if (!dateTimeString) return 'Unscheduled';
       const date = new Date(dateTimeString);
@@ -458,14 +470,12 @@
       });
     }
 
-    // Render matches visually
     function renderMatches(matches) {
       if (!matches) return;
 
       const activeMatches = matches.filter(m => m.status !== 'Completed');
       const completedMatches = matches.filter(m => m.status === 'Completed');
 
-      // Active Matches List
       if (activeMatches.length === 0) {
         matchesList.innerHTML = '<p style="color: var(--text-light);">No active matches assigned yet.</p>';
       } else {
@@ -475,7 +485,6 @@
         });
       }
 
-      // Completed Matches List
       if (completedMatches.length === 0) {
         completedMatchesList.innerHTML = '<p style="color: var(--text-light);">No completed matches recorded yet.</p>';
       } else {
@@ -486,87 +495,102 @@
       }
     }
 
-    // Adjust local score values on active cards
-    window.adjustScore = function(matchId, team, delta) {
-      const scoreElem = document.getElementById(`score-${team}-${matchId}`);
+    window.adjustScore = function(matchId, gameNum, team, delta) {
+      const scoreElem = document.getElementById(`score-g${gameNum}-${team}-${matchId}`);
       if (!scoreElem) return;
       let val = parseInt(scoreElem.innerText) + delta;
       if (val < 0) val = 0;
       scoreElem.innerText = val;
     };
 
-    // Create Match Card Element
     function createMatchCard(match, isCompleted) {
       const p1 = membersMap[match.player1_id] || 'Unknown Player';
       const p2 = match.player2_id ? membersMap[match.player2_id] : null;
       const p3 = membersMap[match.player3_id] || 'Unknown Player';
       const p4 = match.player4_id ? membersMap[match.player4_id] : null;
 
-      const teamA = p2 ? `${p1}<br>&amp; ${p2}` : p1;
-      const teamB = p4 ? `${p3}<br>&amp; ${p4}` : p3;
+      const teamAPlayers = p2 ? `${p1} & ${p2}` : p1;
+      const teamBPlayers = p4 ? `${p3} & ${p4}` : p3;
 
-      const scoreA = match.team_a_score || 0;
-      const scoreB = match.team_b_score || 0;
+      const nameA = match.team_a_name || 'Team A';
+      const nameB = match.team_b_name || 'Team B';
 
       const card = document.createElement('div');
       card.className = 'match-card';
-      
+
+      let gamesHtml = '';
+
+      for (let g = 1; g <= 3; g++) {
+        const scoreA = match[`game${g}_team_a`] || 0;
+        const scoreB = match[`game${g}_team_b`] || 0;
+
+        if (!isCompleted) {
+          gamesHtml += `
+            <div class="game-row">
+              <span class="game-label">Game ${g}</span>
+              <div class="score-box">
+                <button class="score-btn" onclick="adjustScore('${match.id}', ${g}, 'a', -1)">-</button>
+                <span id="score-g${g}-a-${match.id}" class="score-val">${scoreA}</span>
+                <button class="score-btn" onclick="adjustScore('${match.id}', ${g}, 'a', 1)">+</button>
+              </div>
+              <span style="font-size:0.75rem; color:#888;">vs</span>
+              <div class="score-box">
+                <button class="score-btn" onclick="adjustScore('${match.id}', ${g}, 'b', -1)">-</button>
+                <span id="score-g${g}-b-${match.id}" class="score-val">${scoreB}</span>
+                <button class="score-btn" onclick="adjustScore('${match.id}', ${g}, 'b', 1)">+</button>
+              </div>
+            </div>
+          `;
+        } else {
+          gamesHtml += `
+            <div class="game-row">
+              <span class="game-label">Game ${g}</span>
+              <span class="score-val">${scoreA}</span>
+              <span style="font-size:0.75rem; color:#888;">-</span>
+              <span class="score-val">${scoreB}</span>
+            </div>
+          `;
+        }
+      }
+
       let winnerSection = '';
-      let scoreAControl = `<div class="score-val">${scoreA}</div>`;
-      let scoreBControl = `<div class="score-val">${scoreB}</div>`;
-
       if (!isCompleted) {
-        scoreAControl = `
-          <div class="score-box">
-            <button class="score-btn" onclick="adjustScore('${match.id}', 'a', -1)">-</button>
-            <span id="score-a-${match.id}" class="score-val">${scoreA}</span>
-            <button class="score-btn" onclick="adjustScore('${match.id}', 'a', 1)">+</button>
-          </div>
-        `;
-        scoreBControl = `
-          <div class="score-box">
-            <button class="score-btn" onclick="adjustScore('${match.id}', 'b', -1)">-</button>
-            <span id="score-b-${match.id}" class="score-val">${scoreB}</span>
-            <button class="score-btn" onclick="adjustScore('${match.id}', 'b', 1)">+</button>
-          </div>
-        `;
-
         winnerSection = `
           <div class="winner-controls">
-            <p>SCORE &amp; MATCH STATUS</p>
+            <p>BEST OF 3 CONTROLS</p>
             <div class="winner-buttons">
-              <button class="btn btn-secondary" onclick="updateMatchScore('${match.id}')">💾 Update Score</button>
-              <button class="btn btn-winner" onclick="declareWinner('${match.id}', 'Team A')">🏆 Team A Won</button>
-              <button class="btn btn-winner" onclick="declareWinner('${match.id}', 'Team B')">🏆 Team B Won</button>
+              <button class="btn btn-secondary" onclick="updateMatchScore('${match.id}')">💾 Save Scores</button>
+              <button class="btn btn-winner" onclick="declareWinner('${match.id}', '${nameA}')">🏆 ${nameA} Won</button>
+              <button class="btn btn-winner" onclick="declareWinner('${match.id}', '${nameB}')">🏆 ${nameB} Won</button>
             </div>
           </div>
         `;
       } else {
         winnerSection = `
           <div class="winner-controls" style="background: #fff8e1; border-color: var(--gold-winner);">
-            <p style="color: #d35400;">🏆 WINNER: ${match.winner_team === 'Team A' ? 'TEAM A' : 'TEAM B'} (${scoreA} - ${scoreB})</p>
+            <p style="color: #d35400;">🏆 WINNER: ${match.winner_team} (${match.games_won_a} - ${match.games_won_b} Sets)</p>
           </div>
         `;
       }
 
       card.innerHTML = `
         <div class="match-header">
-          <span>COURT ${match.court_number} • ${match.match_type}</span>
+          <span>COURT ${match.court_number} • ${match.match_type} (Best of 3)</span>
           ${isCompleted ? '<span class="badge-completed">COMPLETED</span>' : ''}
         </div>
         <div class="match-schedule">
           📅 ${formatDateTime(match.scheduled_time)}
         </div>
         <div class="match-body">
-          <div class="team-display" style="${match.winner_team === 'Team A' ? 'color: var(--court-green); font-weight:800;' : ''}">
-            <strong>Team A</strong><br>${teamA}
-            ${scoreAControl}
+          <div class="teams-header-row">
+            <div class="team-info" style="${match.winner_team === nameA ? 'color: var(--court-green); font-weight:800;' : ''}">
+              ${nameA}<br><small style="font-size:0.75rem; color:#666;">${teamAPlayers}</small>
+            </div>
+            <div class="team-info" style="text-align:right; ${match.winner_team === nameB ? 'color: var(--court-green); font-weight:800;' : ''}">
+              ${nameB}<br><small style="font-size:0.75rem; color:#666;">${teamBPlayers}</small>
+            </div>
           </div>
-          <div class="vs-badge">VS</div>
-          <div class="team-display" style="text-align: right; ${match.winner_team === 'Team B' ? 'color: var(--court-green); font-weight:800;' : ''}">
-            <strong>Team B</strong><br>${teamB}
-            <div style="display:flex; justify-content: flex-end;">${scoreBControl}</div>
-          </div>
+          ${gamesHtml}
         </div>
         ${winnerSection}
         <div class="match-actions">
@@ -576,11 +600,12 @@
       return card;
     }
 
-    // Submit new match with Date & Time
     matchForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const type = matchTypeSelect.value;
+      const teamAName = document.getElementById('teamAName').value.trim();
+      const teamBName = document.getElementById('teamBName').value.trim();
       const p1 = document.getElementById('player1').value;
       const p2 = type === 'Doubles' ? document.getElementById('player2').value : null;
       const p3 = document.getElementById('player3').value;
@@ -588,7 +613,6 @@
       const court = parseInt(document.getElementById('courtNumber').value);
       const scheduleVal = document.getElementById('matchSchedule').value;
 
-      // Validate unique player selection
       const selectedIds = [p1, p2, p3, p4].filter(Boolean);
       const uniqueIds = new Set(selectedIds);
       if (selectedIds.length !== uniqueIds.size) {
@@ -598,14 +622,18 @@
 
       const matchPayload = {
         match_type: type,
+        team_a_name: teamAName,
+        team_b_name: teamBName,
         player1_id: p1,
         player2_id: p2,
         player3_id: p3,
         player4_id: p4,
         court_number: court,
         scheduled_time: new Date(scheduleVal).toISOString(),
-        team_a_score: 0,
-        team_b_score: 0,
+        game1_team_a: 0, game1_team_b: 0,
+        game2_team_a: 0, game2_team_b: 0,
+        game3_team_a: 0, game3_team_b: 0,
+        games_won_a: 0, games_won_b: 0,
         status: 'Scheduled'
       };
 
@@ -626,43 +654,58 @@
       }
     });
 
-    // Save active scores without concluding match
+    async function getScoresFromCard(matchId) {
+      return {
+        game1_team_a: parseInt(document.getElementById(`score-g1-a-${matchId}`).innerText),
+        game1_team_b: parseInt(document.getElementById(`score-g1-b-${matchId}`).innerText),
+        game2_team_a: parseInt(document.getElementById(`score-g2-a-${matchId}`).innerText),
+        game2_team_b: parseInt(document.getElementById(`score-g2-b-${matchId}`).innerText),
+        game3_team_a: parseInt(document.getElementById(`score-g3-a-${matchId}`).innerText),
+        game3_team_b: parseInt(document.getElementById(`score-g3-b-${matchId}`).innerText)
+      };
+    }
+
     async function updateMatchScore(matchId) {
-      const scoreA = parseInt(document.getElementById(`score-a-${matchId}`).innerText);
-      const scoreB = parseInt(document.getElementById(`score-b-${matchId}`).innerText);
+      const scores = await getScoresFromCard(matchId);
 
       try {
         const { error } = await supabaseClient
           .from('matches')
-          .update({
-            team_a_score: scoreA,
-            team_b_score: scoreB
-          })
+          .update(scores)
           .eq('id', matchId);
 
         if (error) throw error;
 
-        alert("Scores updated successfully!");
+        alert("Scores saved successfully!");
         loadMatches();
       } catch (err) {
         alert("Failed to update scores: " + err.message);
       }
     }
 
-    // Update Winner and finish match
-    async function declareWinner(matchId, winnerTeam) {
-      const scoreA = parseInt(document.getElementById(`score-a-${matchId}`).innerText);
-      const scoreB = parseInt(document.getElementById(`score-b-${matchId}`).innerText);
+    async function declareWinner(matchId, winnerTeamName) {
+      const scores = await getScoresFromCard(matchId);
 
-      if (!confirm(`Confirm ${winnerTeam} as winner with score (${scoreA} - ${scoreB})?`)) return;
+      let setsWonA = 0;
+      let setsWonB = 0;
+
+      for (let g = 1; g <= 3; g++) {
+        const a = scores[`game${g}_team_a`];
+        const b = scores[`game${g}_team_b`];
+        if (a > b) setsWonA++;
+        else if (b > a) setsWonB++;
+      }
+
+      if (!confirm(`Confirm ${winnerTeamName} as match winner?\nSets Won: Team A (${setsWonA}) - Team B (${setsWonB})`)) return;
 
       try {
         const { error } = await supabaseClient
           .from('matches')
           .update({
-            winner_team: winnerTeam,
-            team_a_score: scoreA,
-            team_b_score: scoreB,
+            ...scores,
+            winner_team: winnerTeamName,
+            games_won_a: setsWonA,
+            games_won_b: setsWonB,
             status: 'Completed'
           })
           .eq('id', matchId);
@@ -671,11 +714,10 @@
 
         loadMatches();
       } catch (err) {
-        alert("Failed to update match winner: " + err.message);
+        alert("Failed to declare winner: " + err.message);
       }
     }
 
-    // Remove match
     async function removeMatch(matchId) {
       if (!confirm("Are you sure you want to remove this match pairing?")) return;
 
@@ -693,7 +735,6 @@
       }
     }
 
-    // Initial Load
     async function init() {
       await loadMembers();
       await loadMatches();
