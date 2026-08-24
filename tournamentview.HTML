@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Scoreboard - Paliparan Dinkers Club</title>
+  <!-- Supabase JS Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary-blue: #0056b3;
+      --secondary-blue: #003366;
+      --light-blue: #e6f0fa;
+      --accent-blue: #00a8ff;
+      --court-green: #2e7d32;
+      --court-green-light: #e8f5e9;
+      --danger-red: #d9534f;
+      --white: #ffffff;
+      --text-dark: #333333;
+      --text-light: #666666;
+      --gold-winner: #f39c12;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f7f9;
+      color: var(--text-dark);
+      padding: 2rem 5%;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--white);
+      padding: 1.2rem 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      color: var(--secondary-blue);
+      font-size: 1.8rem;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--court-green);
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #27ae60;
+      border-radius: 50%;
+      box-shadow: 0 0 0 rgba(39, 174, 96, 0.4);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(39, 174, 96, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+    }
+
+    .btn {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.3s;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background-color: var(--secondary-blue);
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      color: var(--primary-blue);
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--light-blue);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Matches List Grid */
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .match-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: 10px;
+      padding: 1.2rem;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--court-green);
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .match-schedule {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .match-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .team-display {
+      width: 42%;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .score-display {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+      margin-top: 0.4rem;
+    }
+
+    .vs-badge {
+      font-weight: 800;
+      color: var(--danger-red);
+      font-size: 0.85rem;
+    }
+
+    .winner-controls {
+      background: #fff8e1;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-top: 0.8rem;
+      text-align: center;
+      border: 1px dashed var(--gold-winner);
+    }
+
+    .winner-controls p {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #d35400;
+    }
+
+    .badge-completed {
+      background: var(--gold-winner);
+      color: var(--white);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>🏓 PDC Tournament Live Scoreboard</h1>
+      <div class="live-indicator">
+        <span class="pulse-dot"></span> Auto-refreshing every 15s
+      </div>
+    </div>
+    <a href="index.html" class="btn">Back to Club Home</a>
+  </header>
+
+  <!-- Scheduled / Active Matches Board -->
+  <div class="card">
+    <h2 class="card-title">Scheduled / Active Matches</h2>
+    <div id="matchesList" class="matches-grid">
+      <p style="color: var(--text-light);">Loading scheduled matches...</p>
+    </div>
+  </div>
+
+  <!-- Completed Matches History -->
+  <div class="card">
+    <h2 class="card-title">Completed Match History</h2>
+    <div id="completedMatchesList" class="matches-grid">
+      <p style="color: var(--text-light);">Loading completed matches...</p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
+    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const matchesList = document.getElementById('matchesList');
+    const completedMatchesList = document.getElementById('completedMatchesList');
+
+    let membersMap = {};
+
+    // Fetch registered PDC Members to resolve player IDs to names
+    async function loadMembers() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('paliparan_dinkers_club')
+          .select('id, full_name, agency');
+
+        if (error) throw error;
+
+        data.forEach(member => {
+          membersMap[member.id] = `${member.full_name} (${member.agency})`;
+        });
+
+      } catch (err) {
+        console.error('Failed to load PDC members: ', err.message);
+      }
+    }
+
+    // Load scheduled and completed matches
+    async function loadMatches() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('matches')
+          .select('*')
+          .order('scheduled_time', { ascending: true });
+
+        if (error) throw error;
+
+        renderMatches(data);
+      } catch (err) {
+        matchesList.innerHTML = `<p style="color:var(--danger-red);">Error loading matches: ${err.message}</p>`;
+      }
+    }
+
+    // Format SQL ISO timestamps to readable local string
+    function formatDateTime(dateTimeString) {
+      if (!dateTimeString) return 'Unscheduled';
+      const date = new Date(dateTimeString);
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    // Render matches visually
+    function renderMatches(matches) {
+      if (!matches) return;
+
+      const activeMatches = matches.filter(m => m.status !== 'Completed');
+      const completedMatches = matches.filter(m => m.status === 'Completed');
+
+      // Active Matches List
+      if (activeMatches.length === 0) {
+        matchesList.innerHTML = '<p style="color: var(--text-light);">No active matches scheduled at the moment.</p>';
+      } else {
+        matchesList.innerHTML = '';
+        activeMatches.forEach(match => {
+          matchesList.appendChild(createMatchCard(match, false));
+        });
+      }
+
+      // Completed Matches List
+      if (completedMatches.length === 0) {
+        completedMatchesList.innerHTML = '<p style="color: var(--text-light);">No completed matches recorded yet.</p>';
+      } else {
+        completedMatchesList.innerHTML = '';
+        completedMatches.forEach(match => {
+          completedMatchesList.appendChild(createMatchCard(match, true));
+        });
+      }
+    }
+
+    // Create Match Card Element
+    function createMatchCard(match, isCompleted) {
+      const p1 = membersMap[match.player1_id] || 'Unknown Player';
+      const p2 = match.player2_id ? membersMap[match.player2_id] : null;
+      const p3 = membersMap[match.player3_id] || 'Unknown Player';
+      const p4 = match.player4_id ? membersMap[match.player4_id] : null;
+
+      const teamA = p2 ? `${p1}<br>&amp; ${p2}` : p1;
+      const teamB = p4 ? `${p3}<br>&amp; ${p4}` : p3;
+
+      const scoreA = match.team_a_score || 0;
+      const scoreB = match.team_b_score || 0;
+
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      
+      let winnerSection = '';
+      if (isCompleted) {
+        winnerSection = `
+          <div class="winner-controls">
+            <p>🏆 WINNER: ${match.winner_team === 'Team A' ? 'TEAM A' : 'TEAM B'} (${scoreA} - ${scoreB})</p>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="match-header">
+          <span>COURT ${match.court_number} • ${match.match_type}</span>
+          ${isCompleted ? '<span class="badge-completed">COMPLETED</span>' : ''}
+        </div>
+        <div class="match-schedule">
+          📅 ${formatDateTime(match.scheduled_time)}
+        </div>
+        <div class="match-body">
+          <div class="team-display" style="${match.winner_team === 'Team A' ? 'color: var(--court-green); font-weight:800;' : ''}">
+            <strong>Team A</strong><br>${teamA}
+            <div class="score-display">${scoreA}</div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="team-display" style="text-align: right; ${match.winner_team === 'Team B' ? 'color: var(--court-green); font-weight:800;' : ''}">
+            <strong>Team B</strong><br>${teamB}
+            <div class="score-display">${scoreB}</div>
+          </div>
+        </div>
+        ${winnerSection}
+      `;
+      return card;
+    }
+
+    // Initial Load & Automatic Polling Interval
+    async function init() {
+      await loadMembers();
+      await loadMatches();
+
+      // Poll Supabase for live score updates every 15,000 ms (15 seconds)
+      setInterval(() => {
+        loadMatches();
+      }, 15000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

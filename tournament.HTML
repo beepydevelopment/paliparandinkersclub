@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Manager - Paliparan Dinkers Club</title>
+  <!-- Supabase JS Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary-blue: #0056b3;
+      --secondary-blue: #003366;
+      --light-blue: #e6f0fa;
+      --accent-blue: #00a8ff;
+      --court-green: #2e7d32;
+      --court-green-light: #e8f5e9;
+      --danger-red: #d9534f;
+      --white: #ffffff;
+      --text-dark: #333333;
+      --text-light: #666666;
+      --gold-winner: #f39c12;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f7f9;
+      color: var(--text-dark);
+      padding: 2rem 5%;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--white);
+      padding: 1.2rem 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      color: var(--secondary-blue);
+      font-size: 1.8rem;
+    }
+
+    .btn {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.3s;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background-color: var(--secondary-blue);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-red);
+    }
+
+    .btn-danger:hover {
+      background-color: #c9302c;
+    }
+
+    .btn-winner {
+      background-color: var(--court-green);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-winner:hover {
+      background-color: #215623;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    /* Main Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      color: var(--primary-blue);
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--light-blue);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Form Inputs */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--secondary-blue);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-group select, 
+    .form-group input {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .teams-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      background: var(--light-blue);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .team-box h4 {
+      font-size: 0.9rem;
+      color: var(--secondary-blue);
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    /* Matches List Grid */
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .match-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: 10px;
+      padding: 1.2rem;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--court-green);
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .match-schedule {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .match-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .team-display {
+      width: 42%;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.4rem;
+    }
+
+    .score-btn {
+      background: #e0e0e0;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .score-btn:hover {
+      background: #ccc;
+    }
+
+    .score-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .vs-badge {
+      font-weight: 800;
+      color: var(--danger-red);
+      font-size: 0.85rem;
+    }
+
+    .winner-controls {
+      background: var(--court-green-light);
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.8rem;
+      text-align: center;
+      border: 1px dashed var(--court-green);
+    }
+
+    .winner-controls p {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--court-green);
+      margin-bottom: 0.5rem;
+    }
+
+    .winner-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .match-actions {
+      text-align: right;
+    }
+
+    .badge-completed {
+      background: var(--gold-winner);
+      color: var(--white);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏓 PDC Tournament Manager</h1>
+    <a href="index.html" class="btn">Back to Club Home</a>
+  </header>
+
+  <div class="dashboard-grid">
+    <!-- Match Creator Form -->
+    <div class="card">
+      <h2 class="card-title">Assign & Schedule Match</h2>
+      <form id="matchForm">
+        <div class="form-group">
+          <label for="matchType">Match Type</label>
+          <select id="matchType" required>
+            <option value="Doubles" selected>Doubles (2v2)</option>
+            <option value="Singles">Singles (1v1)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="courtNumber">Court Assignment</label>
+          <input type="number" id="courtNumber" min="1" max="10" value="1" required>
+        </div>
+
+        <div class="form-group">
+          <label for="matchSchedule">Schedule Date & Time</label>
+          <input type="datetime-local" id="matchSchedule" required>
+        </div>
+
+        <div class="teams-container">
+          <!-- Team 1 -->
+          <div class="team-box">
+            <h4>Team A</h4>
+            <div class="form-group">
+              <label>Player 1</label>
+              <select id="player1" class="player-select" required>
+                <option value="" disabled selected>Select Player</option>
+              </select>
+            </div>
+            <div class="form-group" id="p2-group">
+              <label>Player 2</label>
+              <select id="player2" class="player-select">
+                <option value="" disabled selected>Select Player</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Team 2 -->
+          <div class="team-box">
+            <h4>Team B</h4>
+            <div class="form-group">
+              <label>Player 3</label>
+              <select id="player3" class="player-select" required>
+                <option value="" disabled selected>Select Player</option>
+              </select>
+            </div>
+            <div class="form-group" id="p4-group">
+              <label>Player 4</label>
+              <select id="player4" class="player-select">
+                <option value="" disabled selected>Select Player</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="createMatchBtn" class="btn" style="width: 100%;">Create & Schedule Match</button>
+      </form>
+    </div>
+
+    <!-- Matches Boards Column -->
+    <div>
+      <!-- Active Matches Board -->
+      <div class="card">
+        <h2 class="card-title">Scheduled / Active Matches</h2>
+        <div id="matchesList" class="matches-grid">
+          <p style="color: var(--text-light);">Loading scheduled matches...</p>
+        </div>
+      </div>
+
+      <!-- Completed Matches History -->
+      <div class="card">
+        <h2 class="card-title">Completed Match History</h2>
+        <div id="completedMatchesList" class="matches-grid">
+          <p style="color: var(--text-light);">Loading completed matches...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
+    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const matchTypeSelect = document.getElementById('matchType');
+    const p2Group = document.getElementById('p2-group');
+    const p4Group = document.getElementById('p4-group');
+    const playerSelects = document.querySelectorAll('.player-select');
+    const matchForm = document.getElementById('matchForm');
+    const matchesList = document.getElementById('matchesList');
+    const completedMatchesList = document.getElementById('completedMatchesList');
+
+    let membersMap = {};
+
+    // Toggle Singles/Doubles Form Visibility
+    matchTypeSelect.addEventListener('change', (e) => {
+      const isSingles = e.target.value === 'Singles';
+      p2Group.style.display = isSingles ? 'none' : 'block';
+      p4Group.style.display = isSingles ? 'none' : 'block';
+      
+      document.getElementById('player2').required = !isSingles;
+      document.getElementById('player4').required = !isSingles;
+    });
+
+    // Fetch registered PDC Members to fill dropdown options
+    async function loadMembers() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('paliparan_dinkers_club')
+          .select('id, full_name, agency')
+          .order('full_name', { ascending: true });
+
+        if (error) throw error;
+
+        playerSelects.forEach(select => {
+          select.innerHTML = '<option value="" disabled selected>Select Player</option>';
+          data.forEach(member => {
+            membersMap[member.id] = `${member.full_name} (${member.agency})`;
+            const option = document.createElement('option');
+            option.value = member.id;
+            option.textContent = `${member.full_name} (${member.agency})`;
+            select.appendChild(option);
+          });
+        });
+
+      } catch (err) {
+        alert('Failed to load PDC members: ' + err.message);
+      }
+    }
+
+    // Load scheduled and completed matches
+    async function loadMatches() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('matches')
+          .select('*')
+          .order('scheduled_time', { ascending: true });
+
+        if (error) throw error;
+
+        renderMatches(data);
+      } catch (err) {
+        matchesList.innerHTML = `<p style="color:var(--danger-red);">Error loading matches: ${err.message}</p>`;
+      }
+    }
+
+    // Format SQL ISO timestamps to readable local string
+    function formatDateTime(dateTimeString) {
+      if (!dateTimeString) return 'Unscheduled';
+      const date = new Date(dateTimeString);
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    // Render matches visually
+    function renderMatches(matches) {
+      if (!matches) return;
+
+      const activeMatches = matches.filter(m => m.status !== 'Completed');
+      const completedMatches = matches.filter(m => m.status === 'Completed');
+
+      // Active Matches List
+      if (activeMatches.length === 0) {
+        matchesList.innerHTML = '<p style="color: var(--text-light);">No active matches assigned yet.</p>';
+      } else {
+        matchesList.innerHTML = '';
+        activeMatches.forEach(match => {
+          matchesList.appendChild(createMatchCard(match, false));
+        });
+      }
+
+      // Completed Matches List
+      if (completedMatches.length === 0) {
+        completedMatchesList.innerHTML = '<p style="color: var(--text-light);">No completed matches recorded yet.</p>';
+      } else {
+        completedMatchesList.innerHTML = '';
+        completedMatches.forEach(match => {
+          completedMatchesList.appendChild(createMatchCard(match, true));
+        });
+      }
+    }
+
+    // Adjust local score values on active cards
+    window.adjustScore = function(matchId, team, delta) {
+      const scoreElem = document.getElementById(`score-${team}-${matchId}`);
+      if (!scoreElem) return;
+      let val = parseInt(scoreElem.innerText) + delta;
+      if (val < 0) val = 0;
+      scoreElem.innerText = val;
+    };
+
+    // Create Match Card Element
+    function createMatchCard(match, isCompleted) {
+      const p1 = membersMap[match.player1_id] || 'Unknown Player';
+      const p2 = match.player2_id ? membersMap[match.player2_id] : null;
+      const p3 = membersMap[match.player3_id] || 'Unknown Player';
+      const p4 = match.player4_id ? membersMap[match.player4_id] : null;
+
+      const teamA = p2 ? `${p1}<br>&amp; ${p2}` : p1;
+      const teamB = p4 ? `${p3}<br>&amp; ${p4}` : p3;
+
+      const scoreA = match.team_a_score || 0;
+      const scoreB = match.team_b_score || 0;
+
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      
+      let winnerSection = '';
+      let scoreAControl = `<div class="score-val">${scoreA}</div>`;
+      let scoreBControl = `<div class="score-val">${scoreB}</div>`;
+
+      if (!isCompleted) {
+        scoreAControl = `
+          <div class="score-box">
+            <button class="score-btn" onclick="adjustScore('${match.id}', 'a', -1)">-</button>
+            <span id="score-a-${match.id}" class="score-val">${scoreA}</span>
+            <button class="score-btn" onclick="adjustScore('${match.id}', 'a', 1)">+</button>
+          </div>
+        `;
+        scoreBControl = `
+          <div class="score-box">
+            <button class="score-btn" onclick="adjustScore('${match.id}', 'b', -1)">-</button>
+            <span id="score-b-${match.id}" class="score-val">${scoreB}</span>
+            <button class="score-btn" onclick="adjustScore('${match.id}', 'b', 1)">+</button>
+          </div>
+        `;
+
+        winnerSection = `
+          <div class="winner-controls">
+            <p>SCORE &amp; MATCH STATUS</p>
+            <div class="winner-buttons">
+              <button class="btn btn-secondary" onclick="updateMatchScore('${match.id}')">💾 Update Score</button>
+              <button class="btn btn-winner" onclick="declareWinner('${match.id}', 'Team A')">🏆 Team A Won</button>
+              <button class="btn btn-winner" onclick="declareWinner('${match.id}', 'Team B')">🏆 Team B Won</button>
+            </div>
+          </div>
+        `;
+      } else {
+        winnerSection = `
+          <div class="winner-controls" style="background: #fff8e1; border-color: var(--gold-winner);">
+            <p style="color: #d35400;">🏆 WINNER: ${match.winner_team === 'Team A' ? 'TEAM A' : 'TEAM B'} (${scoreA} - ${scoreB})</p>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="match-header">
+          <span>COURT ${match.court_number} • ${match.match_type}</span>
+          ${isCompleted ? '<span class="badge-completed">COMPLETED</span>' : ''}
+        </div>
+        <div class="match-schedule">
+          📅 ${formatDateTime(match.scheduled_time)}
+        </div>
+        <div class="match-body">
+          <div class="team-display" style="${match.winner_team === 'Team A' ? 'color: var(--court-green); font-weight:800;' : ''}">
+            <strong>Team A</strong><br>${teamA}
+            ${scoreAControl}
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="team-display" style="text-align: right; ${match.winner_team === 'Team B' ? 'color: var(--court-green); font-weight:800;' : ''}">
+            <strong>Team B</strong><br>${teamB}
+            <div style="display:flex; justify-content: flex-end;">${scoreBControl}</div>
+          </div>
+        </div>
+        ${winnerSection}
+        <div class="match-actions">
+          <button class="btn btn-danger" onclick="removeMatch('${match.id}')">Remove Match</button>
+        </div>
+      `;
+      return card;
+    }
+
+    // Submit new match with Date & Time
+    matchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const type = matchTypeSelect.value;
+      const p1 = document.getElementById('player1').value;
+      const p2 = type === 'Doubles' ? document.getElementById('player2').value : null;
+      const p3 = document.getElementById('player3').value;
+      const p4 = type === 'Doubles' ? document.getElementById('player4').value : null;
+      const court = parseInt(document.getElementById('courtNumber').value);
+      const scheduleVal = document.getElementById('matchSchedule').value;
+
+      // Validate unique player selection
+      const selectedIds = [p1, p2, p3, p4].filter(Boolean);
+      const uniqueIds = new Set(selectedIds);
+      if (selectedIds.length !== uniqueIds.size) {
+        alert("Duplicate player selected! A player cannot play against or with themselves.");
+        return;
+      }
+
+      const matchPayload = {
+        match_type: type,
+        player1_id: p1,
+        player2_id: p2,
+        player3_id: p3,
+        player4_id: p4,
+        court_number: court,
+        scheduled_time: new Date(scheduleVal).toISOString(),
+        team_a_score: 0,
+        team_b_score: 0,
+        status: 'Scheduled'
+      };
+
+      try {
+        const { error } = await supabaseClient
+          .from('matches')
+          .insert([matchPayload]);
+
+        if (error) throw error;
+
+        matchForm.reset();
+        p2Group.style.display = 'block';
+        p4Group.style.display = 'block';
+        loadMatches();
+
+      } catch (err) {
+        alert("Failed to create match: " + err.message);
+      }
+    });
+
+    // Save active scores without concluding match
+    async function updateMatchScore(matchId) {
+      const scoreA = parseInt(document.getElementById(`score-a-${matchId}`).innerText);
+      const scoreB = parseInt(document.getElementById(`score-b-${matchId}`).innerText);
+
+      try {
+        const { error } = await supabaseClient
+          .from('matches')
+          .update({
+            team_a_score: scoreA,
+            team_b_score: scoreB
+          })
+          .eq('id', matchId);
+
+        if (error) throw error;
+
+        alert("Scores updated successfully!");
+        loadMatches();
+      } catch (err) {
+        alert("Failed to update scores: " + err.message);
+      }
+    }
+
+    // Update Winner and finish match
+    async function declareWinner(matchId, winnerTeam) {
+      const scoreA = parseInt(document.getElementById(`score-a-${matchId}`).innerText);
+      const scoreB = parseInt(document.getElementById(`score-b-${matchId}`).innerText);
+
+      if (!confirm(`Confirm ${winnerTeam} as winner with score (${scoreA} - ${scoreB})?`)) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from('matches')
+          .update({
+            winner_team: winnerTeam,
+            team_a_score: scoreA,
+            team_b_score: scoreB,
+            status: 'Completed'
+          })
+          .eq('id', matchId);
+
+        if (error) throw error;
+
+        loadMatches();
+      } catch (err) {
+        alert("Failed to update match winner: " + err.message);
+      }
+    }
+
+    // Remove match
+    async function removeMatch(matchId) {
+      if (!confirm("Are you sure you want to remove this match pairing?")) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from('matches')
+          .delete()
+          .eq('id', matchId);
+
+        if (error) throw error;
+
+        loadMatches();
+      } catch (err) {
+        alert("Failed to remove match: " + err.message);
+      }
+    }
+
+    // Initial Load
+    async function init() {
+      await loadMembers();
+      await loadMatches();
+    }
+
+    init();
+  </script>
+</body>
+</html>
