@@ -108,10 +108,9 @@
       padding-bottom: 0.5rem;
     }
 
-    /* Matches List Grid */
     .matches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 1.5rem;
     }
 
@@ -142,32 +141,49 @@
     }
 
     .match-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       background: #f9f9f9;
       padding: 1rem;
       border-radius: 8px;
     }
 
-    .team-display {
-      width: 42%;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-dark);
+    .teams-header-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.4rem;
     }
 
-    .score-display {
-      font-size: 1.4rem;
+    .team-info {
+      width: 45%;
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      background: #fff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+
+    .game-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-light);
+      width: 60px;
+    }
+
+    .score-val {
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--primary-blue);
-      margin-top: 0.4rem;
-    }
-
-    .vs-badge {
-      font-weight: 800;
-      color: var(--danger-red);
-      font-size: 0.85rem;
+      min-width: 24px;
+      text-align: center;
     }
 
     .winner-controls {
@@ -234,7 +250,6 @@
 
     let membersMap = {};
 
-    // Fetch registered PDC Members to resolve player IDs to names
     async function loadMembers() {
       try {
         const { data, error } = await supabaseClient
@@ -252,7 +267,6 @@
       }
     }
 
-    // Load scheduled and completed matches
     async function loadMatches() {
       try {
         const { data, error } = await supabaseClient
@@ -268,7 +282,6 @@
       }
     }
 
-    // Format SQL ISO timestamps to readable local string
     function formatDateTime(dateTimeString) {
       if (!dateTimeString) return 'Unscheduled';
       const date = new Date(dateTimeString);
@@ -282,14 +295,12 @@
       });
     }
 
-    // Render matches visually
     function renderMatches(matches) {
       if (!matches) return;
 
       const activeMatches = matches.filter(m => m.status !== 'Completed');
       const completedMatches = matches.filter(m => m.status === 'Completed');
 
-      // Active Matches List
       if (activeMatches.length === 0) {
         matchesList.innerHTML = '<p style="color: var(--text-light);">No active matches scheduled at the moment.</p>';
       } else {
@@ -299,7 +310,6 @@
         });
       }
 
-      // Completed Matches List
       if (completedMatches.length === 0) {
         completedMatchesList.innerHTML = '<p style="color: var(--text-light);">No completed matches recorded yet.</p>';
       } else {
@@ -310,61 +320,73 @@
       }
     }
 
-    // Create Match Card Element
     function createMatchCard(match, isCompleted) {
       const p1 = membersMap[match.player1_id] || 'Unknown Player';
       const p2 = match.player2_id ? membersMap[match.player2_id] : null;
       const p3 = membersMap[match.player3_id] || 'Unknown Player';
       const p4 = match.player4_id ? membersMap[match.player4_id] : null;
 
-      const teamA = p2 ? `${p1}<br>&amp; ${p2}` : p1;
-      const teamB = p4 ? `${p3}<br>&amp; ${p4}` : p3;
+      const teamAPlayers = p2 ? `${p1} & ${p2}` : p1;
+      const teamBPlayers = p4 ? `${p3} & ${p4}` : p3;
 
-      const scoreA = match.team_a_score || 0;
-      const scoreB = match.team_b_score || 0;
+      const nameA = match.team_a_name || 'Team A';
+      const nameB = match.team_b_name || 'Team B';
 
       const card = document.createElement('div');
       card.className = 'match-card';
+
+      let gamesHtml = '';
+      for (let g = 1; g <= 3; g++) {
+        const scoreA = match[`game${g}_team_a`] || 0;
+        const scoreB = match[`game${g}_team_b`] || 0;
+
+        gamesHtml += `
+          <div class="game-row">
+            <span class="game-label">Game ${g}</span>
+            <span class="score-val" style="${scoreA > scoreB ? 'color: var(--court-green);' : ''}">${scoreA}</span>
+            <span style="font-size:0.75rem; color:#888;">-</span>
+            <span class="score-val" style="${scoreB > scoreA ? 'color: var(--court-green);' : ''}">${scoreB}</span>
+          </div>
+        `;
+      }
       
       let winnerSection = '';
       if (isCompleted) {
         winnerSection = `
           <div class="winner-controls">
-            <p>🏆 WINNER: ${match.winner_team === 'Team A' ? 'TEAM A' : 'TEAM B'} (${scoreA} - ${scoreB})</p>
+            <p>🏆 WINNER: ${match.winner_team} (${match.games_won_a || 0} - ${match.games_won_b || 0} Sets)</p>
           </div>
         `;
       }
 
       card.innerHTML = `
         <div class="match-header">
-          <span>COURT ${match.court_number} • ${match.match_type}</span>
+          <span>COURT ${match.court_number} • ${match.match_type} (Best of 3)</span>
           ${isCompleted ? '<span class="badge-completed">COMPLETED</span>' : ''}
         </div>
         <div class="match-schedule">
           📅 ${formatDateTime(match.scheduled_time)}
         </div>
         <div class="match-body">
-          <div class="team-display" style="${match.winner_team === 'Team A' ? 'color: var(--court-green); font-weight:800;' : ''}">
-            <strong>Team A</strong><br>${teamA}
-            <div class="score-display">${scoreA}</div>
+          <div class="teams-header-row">
+            <div class="team-info" style="${match.winner_team === nameA ? 'color: var(--court-green); font-weight:800;' : ''}">
+              ${nameA}<br><small style="font-size:0.75rem; color:#666;">${teamAPlayers}</small>
+            </div>
+            <div class="team-info" style="text-align:right; ${match.winner_team === nameB ? 'color: var(--court-green); font-weight:800;' : ''}">
+              ${nameB}<br><small style="font-size:0.75rem; color:#666;">${teamBPlayers}</small>
+            </div>
           </div>
-          <div class="vs-badge">VS</div>
-          <div class="team-display" style="text-align: right; ${match.winner_team === 'Team B' ? 'color: var(--court-green); font-weight:800;' : ''}">
-            <strong>Team B</strong><br>${teamB}
-            <div class="score-display">${scoreB}</div>
-          </div>
+          ${gamesHtml}
         </div>
         ${winnerSection}
       `;
       return card;
     }
 
-    // Initial Load & Automatic Polling Interval
     async function init() {
       await loadMembers();
       await loadMatches();
 
-      // Poll Supabase for live score updates every 15,000 ms (15 seconds)
       setInterval(() => {
         loadMatches();
       }, 15000);
