@@ -401,7 +401,7 @@
       cursor: not-allowed;
     }
 
-    /* Pickleball Success Pop-up Styling */
+    /* Success Card */
     .success-card {
       text-align: center;
       border-top: 6px solid var(--court-green);
@@ -488,10 +488,194 @@
       background-color: #215623;
     }
 
-    /* Responsive Design */
+    /* Media Gallery Modal Styles */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      max-height: 65vh;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .media-item {
+      position: relative;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .media-item:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .media-item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-thumbnail-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 1.4rem;
+      pointer-events: none;
+      transition: background 0.2s;
+    }
+
+    .media-item:hover .play-icon {
+      background: var(--primary-blue);
+    }
+
+    .media-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: var(--white);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* Lightbox Modal Styles */
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    .lightbox-overlay.active {
+      display: flex;
+    }
+
+    .lightbox-close-btn {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 3001;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .lightbox-close-btn:hover {
+      color: var(--accent-blue);
+    }
+
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--white);
+      border: none;
+      font-size: 2.5rem;
+      width: 50px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3001;
+      border-radius: 6px;
+      user-select: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .lightbox-nav-btn:hover {
+      background: rgba(0, 86, 179, 0.8);
+      color: var(--white);
+    }
+
+    .lightbox-prev-btn {
+      left: 20px;
+    }
+
+    .lightbox-next-btn {
+      right: 20px;
+    }
+
+    .lightbox-content-container {
+      max-width: 85vw;
+      max-height: 75vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lightbox-content-container img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .lightbox-content-container video {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 8px;
+      outline: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .lightbox-caption {
+      color: var(--white);
+      margin-top: 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
     @media (max-width: 768px) {
       .hero h1 { font-size: 2.2rem; }
       .nav-links { display: none; }
+      .lightbox-nav-btn {
+        width: 40px;
+        height: 50px;
+        font-size: 1.8rem;
+      }
+      .lightbox-prev-btn { left: 5px; }
+      .lightbox-next-btn { right: 5px; }
     }
   </style>
 </head>
@@ -537,6 +721,20 @@
         <div class="card-content">
           <h3 class="card-title">Open Play</h3>
           <p style="color: var(--text-light); font-size: 0.9rem;">Daily drop-in games for members and guests of all levels.</p>
+        </div>
+      </div>
+
+      <!-- Clickable Media Gallery Card -->
+      <div class="card" id="openMediaGallery">
+        <div style="position: relative;">
+          <img src="open-play.jpg" alt="Club Highlights">
+          <span style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">
+            📷 📸 Videos & Photos
+          </span>
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">Club Highlights</h3>
+          <p style="color: var(--text-light); font-size: 0.9rem;">Explore photos and video moments from our matches and events.</p>
         </div>
       </div>
       
@@ -633,7 +831,6 @@
           <input type="text" id="position" required placeholder="e.g. Officer / ADMIN / ACCTG / Manager">
         </div>
 
-        <!-- Terms & Conditions Section -->
         <div class="terms-group">
           <label class="checkbox-container">
             <input type="checkbox" id="agreeTerms" required>
@@ -663,6 +860,30 @@
     </div>
   </div>
 
+  <!-- Media Gallery Modal -->
+  <div class="modal-overlay" id="mediaModal">
+    <div class="modal-container" style="max-width: 900px; width: 90%;">
+      <button class="close-btn" id="closeMediaModal">&times;</button>
+      <h3 class="modal-title">PDC Media Gallery</h3>
+      <p style="text-align: center; color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.9rem;">
+        Click any photo or video to view in full screen.
+      </p>
+
+      <div class="media-grid" id="mediaGrid">
+        <p style="text-align: center; grid-column: 1 / -1; color: var(--text-light);">Loading media...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Zoom / Lightbox Modal -->
+  <div class="lightbox-overlay" id="lightboxModal">
+    <button class="lightbox-close-btn" id="closeLightbox">&times;</button>
+    <button class="lightbox-nav-btn lightbox-prev-btn" id="prevMedia">&lsaquo;</button>
+    <button class="lightbox-nav-btn lightbox-next-btn" id="nextMedia">&rsaquo;</button>
+    <div class="lightbox-content-container" id="lightboxContent"></div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
   <!-- Footer -->
   <footer id="contact">
     <img src="logo.png" alt="Paliparan Dinkers Club Logo" class="footer-logo">
@@ -671,9 +892,8 @@
     <p>&copy; 2026 Paliparan Dinkers Club. All Rights Reserved.</p>
   </footer>
 
-  <!-- JavaScript functionality -->
+  <!-- JavaScript Section -->
   <script>
-    // Initialize Supabase Client
     const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
     
@@ -688,7 +908,91 @@
     const submitBtn = document.getElementById('submitBtn');
     const memberNameText = document.getElementById('memberNameText');
 
-    // Open Modal
+    const mediaModal = document.getElementById('mediaModal');
+    const openMediaGalleryBtn = document.getElementById('openMediaGallery');
+    const closeMediaModalBtn = document.getElementById('closeMediaModal');
+    const mediaGrid = document.getElementById('mediaGrid');
+
+    const lightboxModal = document.getElementById('lightboxModal');
+    const closeLightboxBtn = document.getElementById('closeLightbox');
+    const prevMediaBtn = document.getElementById('prevMedia');
+    const nextMediaBtn = document.getElementById('nextMedia');
+    const lightboxContent = document.getElementById('lightboxContent');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    
+    let mediaItems = [];
+    let currentIndex = 0;
+
+    const bindMediaItemClicks = () => {
+      mediaItems = Array.from(document.querySelectorAll('.media-item'));
+      mediaItems.forEach((item, index) => {
+        item.onclick = () => {
+          currentIndex = index;
+          renderLightboxMedia(currentIndex);
+          lightboxModal.classList.add('active');
+        };
+      });
+    };
+
+    // Corrected & Fixed function: Query 'club_highlights', filter deleted rows, and handle broken storage links
+    const loadSupabaseMedia = async () => {
+      try {
+        let { data, error } = await supabaseClient
+          .from('club_highlights')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (error) throw error;
+
+        // Filter out soft-deleted records or null URLs if applicable
+        if (data) {
+          data = data.filter(item => item.media_url && !item.is_deleted && item.status !== 'deleted');
+        }
+
+        if (!data || data.length === 0) {
+          mediaGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--text-light);">No media uploaded yet.</p>';
+          return;
+        }
+
+        mediaGrid.innerHTML = '';
+
+        data.forEach(item => {
+          const title = item.title || 'Club Highlight';
+          const mediaType = item.media_type || 'image';
+          const mediaUrl = item.media_url;
+
+          const mediaCard = document.createElement('div');
+          mediaCard.className = 'media-item';
+          mediaCard.setAttribute('data-type', mediaType);
+          mediaCard.setAttribute('data-src', mediaUrl);
+          mediaCard.setAttribute('data-caption', title);
+
+          if (mediaType === 'image') {
+            mediaCard.innerHTML = `
+              <img src="${mediaUrl}" alt="${title}" onerror="this.closest('.media-item').remove();">
+              <div class="media-caption">${title}</div>
+            `;
+          } else if (mediaType === 'video') {
+            mediaCard.innerHTML = `
+              <div class="video-thumbnail-container">
+                <video src="${mediaUrl}#t=0.5" preload="metadata" style="width:100%; height:180px; object-fit:cover;" onerror="this.closest('.media-item').remove();"></video>
+                <div class="play-icon">▶</div>
+              </div>
+              <div class="media-caption">${title} 🏆</div>
+            `;
+          }
+
+          mediaGrid.appendChild(mediaCard);
+        });
+
+        bindMediaItemClicks();
+
+      } catch (err) {
+        console.error('Error fetching highlights from DB:', err);
+        mediaGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #c62828;">Failed to load media. Please try again.</p>';
+      }
+    };
+
     triggers.forEach(trigger => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
@@ -696,27 +1000,94 @@
       });
     });
 
-    // Close Main Form Modal
     closeModalBtn.addEventListener('click', () => {
       modal.classList.remove('active');
     });
 
-    // Close Success Modal
     closeSuccessBtn.addEventListener('click', () => {
       successModal.classList.remove('active');
     });
 
-    // Close Modals when clicking outside
-    window.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('active');
-      }
-      if (e.target === successModal) {
-        successModal.classList.remove('active');
-      }
+    openMediaGalleryBtn.addEventListener('click', () => {
+      mediaModal.classList.add('active');
+      loadSupabaseMedia();
     });
 
-    // Handle Form Submission to Supabase
+    closeMediaModalBtn.addEventListener('click', () => {
+      mediaModal.classList.remove('active');
+    });
+
+    const renderLightboxMedia = (index) => {
+      const item = mediaItems[index];
+      if (!item) return;
+
+      const type = item.getAttribute('data-type');
+      const src = item.getAttribute('data-src');
+      const caption = item.getAttribute('data-caption');
+
+      const existingVideo = lightboxContent.querySelector('video');
+      if (existingVideo) existingVideo.pause();
+
+      lightboxContent.innerHTML = '';
+      lightboxCaption.textContent = caption || '';
+
+      if (type === 'image') {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = caption || 'Zoomed Photo';
+        lightboxContent.appendChild(img);
+      } else if (type === 'video') {
+        const video = document.createElement('video');
+        video.src = src;
+        video.controls = true;
+        video.autoplay = true;
+        lightboxContent.appendChild(video);
+      }
+    };
+
+    const showPrevMedia = () => {
+      currentIndex = (currentIndex - 1 + mediaItems.length) % mediaItems.length;
+      renderLightboxMedia(currentIndex);
+    };
+
+    const showNextMedia = () => {
+      currentIndex = (currentIndex + 1) % mediaItems.length;
+      renderLightboxMedia(currentIndex);
+    };
+
+    prevMediaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPrevMedia();
+    });
+
+    nextMediaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showNextMedia();
+    });
+
+    const closeLightbox = () => {
+      lightboxModal.classList.remove('active');
+      const activeVideo = lightboxContent.querySelector('video');
+      if (activeVideo) activeVideo.pause();
+      lightboxContent.innerHTML = '';
+    };
+
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+      if (e.target === successModal) successModal.classList.remove('active');
+      if (e.target === mediaModal) mediaModal.classList.remove('active');
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!lightboxModal.classList.contains('active')) return;
+      if (e.key === 'ArrowLeft') showPrevMedia();
+      if (e.key === 'ArrowRight') showNextMedia();
+      if (e.key === 'Escape') closeLightbox();
+    });
+
     joinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -744,7 +1115,6 @@
 
         if (error) throw error;
 
-        // Display Custom Pickleball Success Modal
         memberNameText.textContent = `Welcome aboard, ${formData.full_name}!`;
         joinForm.reset();
         modal.classList.remove('active');
