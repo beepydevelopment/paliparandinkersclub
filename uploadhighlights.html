@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Highlights - PDC</title>
+  <!-- Supabase JS Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary-blue: #0056b3;
+      --secondary-blue: #003366;
+      --light-blue: #e6f0fa;
+      --accent-blue: #00a8ff;
+      --white: #ffffff;
+      --text-dark: #333333;
+      --text-light: #666666;
+      --court-green: #2e7d32;
+      --danger-red: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--light-blue);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .upload-card {
+      background: var(--white);
+      padding: 2.5rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 2rem;
+    }
+
+    .upload-title {
+      color: var(--secondary-blue);
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .upload-subtitle {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--secondary-blue);
+    }
+
+    .form-group input[type="text"],
+    .form-group select,
+    .form-group input[type="file"] {
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: var(--white);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 5px rgba(0, 168, 255, 0.4);
+    }
+
+    .btn {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 0.5rem;
+    }
+
+    .btn:hover {
+      background-color: var(--secondary-blue);
+    }
+
+    .btn:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .status-msg {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+
+    .status-msg.success {
+      display: block;
+      background-color: #e8f5e9;
+      color: var(--court-green);
+      border: 1px solid var(--court-green);
+    }
+
+    .status-msg.error {
+      display: block;
+      background-color: #ffebee;
+      color: var(--danger-red);
+      border: 1px solid var(--danger-red);
+    }
+
+    /* Management Section Styles */
+    .manage-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .manage-title {
+      color: var(--secondary-blue);
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      border-bottom: 2px solid var(--light-blue);
+      padding-bottom: 0.5rem;
+    }
+
+    .media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .media-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      gap: 1rem;
+    }
+
+    .media-preview-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
+
+    .media-thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .media-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .media-info-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-info-type {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-transform: capitalize;
+    }
+
+    .btn-delete {
+      background-color: #ffebee;
+      color: var(--danger-red);
+      border: 1px solid var(--danger-red);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      background-color: var(--danger-red);
+      color: var(--white);
+    }
+
+    .btn-delete:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="upload-card">
+    <h2 class="upload-title">PDC Media Uploader</h2>
+    <p class="upload-subtitle">Upload club photos and videos to show in Highlights</p>
+
+    <form id="uploadForm">
+      <div class="form-group">
+        <label for="mediaTitle">Caption / Title</label>
+        <input type="text" id="mediaTitle" required placeholder="e.g. Finals Rally Match">
+      </div>
+
+      <div class="form-group">
+        <label for="mediaType">Media Type</label>
+        <select id="mediaType" required>
+          <option value="image">Photo</option>
+          <option value="video">Video</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fileInput">Select File</label>
+        <input type="file" id="fileInput" accept="image/*,video/*" required>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn">Upload Media</button>
+    </form>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <a href="index.html" class="back-link">&larr; Back to Main Website</a>
+  </div>
+
+  <!-- Manage Existing Uploads Section -->
+  <div class="manage-card">
+    <h3 class="manage-title">Manage Uploaded Highlights</h3>
+    <div id="mediaList" class="media-list">
+      <p style="text-align: center; color: var(--text-light); font-size: 0.9rem;">Loading uploaded media...</p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://qqztdyldyroermrnddas.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxenRkeWxkeXJvZXJtcm5kZGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MjQ1NzMsImV4cCI6MjEwMzEwMDU3M30.L98qNP32vSeTMAMMfefy5TEDzPa5cQUiMOoLiKk2gW8';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const mediaListContainer = document.getElementById('mediaList');
+
+    // Perform dual deletion (database record + storage bucket file)
+    async function performDelete(id, mediaUrl, rowElement, deleteBtn) {
+      const confirmDelete = window.confirm('Are you sure you want to delete this media item?');
+      if (!confirmDelete) return;
+
+      deleteBtn.disabled = true;
+      deleteBtn.textContent = 'Deleting...';
+
+      try {
+        // 1. Delete record from Supabase Database Table
+        const { error: dbError } = await supabaseClient
+          .from('club_highlights')
+          .delete()
+          .eq('id', id);
+
+        if (dbError) throw dbError;
+
+        // 2. Delete static object from Supabase Storage Bucket
+        if (mediaUrl) {
+          const urlParts = mediaUrl.split('/media-highlights/');
+          if (urlParts.length > 1) {
+            const filePath = urlParts[1];
+            await supabaseClient
+              .storage
+              .from('media-highlights')
+              .remove([filePath]);
+          }
+        }
+
+        showStatus('Media deleted successfully.', 'success');
+        rowElement.remove();
+
+        if (mediaListContainer.children.length === 0) {
+          mediaListContainer.innerHTML = '<p style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No media items found.</p>';
+        }
+
+      } catch (err) {
+        alert('Delete failed: ' + (err.message || 'Check your Supabase RLS policies for DELETE permissions.'));
+        deleteBtn.disabled = false;
+        deleteBtn.textContent = 'Delete';
+      }
+    }
+
+    async function loadUploadedMedia() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('club_highlights')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          mediaListContainer.innerHTML = '<p style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No media items found.</p>';
+          return;
+        }
+
+        mediaListContainer.innerHTML = '';
+
+        data.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'media-item-row';
+
+          let thumbnailHtml = item.media_type === 'image' 
+            ? `<img src="${item.media_url}" alt="" class="media-thumb">`
+            : `<video src="${item.media_url}#t=0.5" class="media-thumb" preload="metadata"></video>`;
+
+          row.innerHTML = `
+            <div class="media-preview-container">
+              ${thumbnailHtml}
+              <div class="media-info">
+                <span class="media-info-title"></span>
+                <span class="media-info-type">${item.media_type}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-delete">Delete</button>
+          `;
+
+          row.querySelector('.media-info-title').textContent = item.title || 'Untitled';
+
+          const deleteBtn = row.querySelector('.btn-delete');
+          deleteBtn.addEventListener('click', () => {
+            performDelete(item.id, item.media_url, row, deleteBtn);
+          });
+
+          mediaListContainer.appendChild(row);
+        });
+
+      } catch (err) {
+        console.error('Error fetching media list:', err);
+        mediaListContainer.innerHTML = '<p style="text-align: center; color: var(--danger-red); font-size: 0.9rem;">Failed to load items.</p>';
+      }
+    }
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('mediaTitle').value.trim();
+      const type = document.getElementById('mediaType').value;
+      const fileInput = document.getElementById('fileInput');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        showStatus('Please select a file to upload.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading...';
+      statusMsg.className = 'status-msg';
+      statusMsg.style.display = 'none';
+
+      try {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+        const filePath = `uploads/${fileName}`;
+
+        const { data: uploadData, error: uploadError } = await supabaseClient
+          .storage
+          .from('media-highlights')
+          .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabaseClient
+          .storage
+          .from('media-highlights')
+          .getPublicUrl(filePath);
+
+        const mediaUrl = publicUrlData.publicUrl;
+
+        const { error: dbError } = await supabaseClient
+          .from('club_highlights')
+          .insert([{ title, media_type: type, media_url: mediaUrl }]);
+
+        if (dbError) throw dbError;
+
+        showStatus('Media uploaded successfully! It will now appear on the main site.', 'success');
+        uploadForm.reset();
+        loadUploadedMedia();
+
+      } catch (err) {
+        showStatus('Upload failed: ' + (err.message || 'Error processing request.'), 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Upload Media';
+      }
+    });
+
+    function showStatus(message, type) {
+      statusMsg.textContent = message;
+      statusMsg.className = `status-msg ${type}`;
+    }
+
+    loadUploadedMedia();
+  </script>
+</body>
+</html>
